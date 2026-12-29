@@ -18,15 +18,6 @@ For example, 3 PM in Denver on January 12, 2027 is 5 PM in New York. Select **No
 - **Copy times** puts UTC first and includes each local date. Paste the result into game chat.
 - On a hosted page, **Share link** copies the event instant in UTC. A visitor opening that link sees their saved home zone, or their browser's zone on a first visit if recognized. The link leaves their city list intact. A downloaded file still supports copying the schedule as text.
 
-## Publish with GitHub Pages
-
-1. Create a public repository, for example `what-time-is-it`. Upload the extracted files directly to the root of the `main` branch. The home page must be named `index.html` in lowercase.
-2. Open **Settings → Pages → Build and deployment**.
-3. For **Source**, select **Deploy from a branch**. Choose **main** and **/(root)**, then **Save**.
-4. When deployment finishes, use **Visit site** and bookmark the resulting URL. Visitors can open the public page without a GitHub account.
-
-See [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
 ## Timekeeping and privacy
 
 The converter uses the browser's built-in Intl time zone rules. Location names are based on the public-domain [IANA time zone database](https://www.iana.org/time-zones) zone.tab, release 2026f. This is a list of representative locations, not every city. Keep your browser and operating system updated for rule changes.

@@ -2,6 +2,23 @@
 
 A browser-based time zone converter for appointments and group events. Open `index.html` in a modern browser. The app has no build step, API key, external assets or user accounts.
 
+## 🌎 Launch What Time Is It?
+
+### [🕒 Open the Time Zone Converter](https://ugl13rth4nu.github.io/What-Time-Is-It/)
+
+Convert appointments, coordinate international meetings, or schedule
+online gaming events across multiple time zones directly from your browser.
+
+- **Free to use** — No registration or login required.
+- **No installation required** — Works on desktops, tablets, and smartphones.
+- **Personalized** — Remembers your preferred time zone and selected cities.
+- **Shareable** — Generate event links that automatically display the
+  corresponding local time for each recipient.
+
+Bookmark the application for quick access whenever you need it.
+
+---
+
 ## Convert an appointment
 
 1. Select the house at the top to set your home zone. A regular first visit starts in US Eastern Time.

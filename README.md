@@ -19,6 +19,13 @@ Bookmark the application for quick access whenever you need it.
 
 ---
 
+### 📖 [User Guide & Instructions](./INSTRUCTIONS.md)
+
+New to the application? Explore the step-by-step instructions
+for setting your home time zone, converting appointments,
+coordinating international events, sharing schedules, and more.
+
+The guide includes a clickable table of contents for quick navigation.
 ## Convert an appointment
 
 1. Select the house at the top to set your home zone. A regular first visit starts in US Eastern Time.

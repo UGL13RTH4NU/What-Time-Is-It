@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Time Is It? • Time zone converter</title>
+<meta name="description" content="Convert an appointment or game event to your local time, UTC and cities around the world. Share a time with your group.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%232456cd'/%3E%3Cpath d='M20 8v12l9 5' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#132648;--muted:#526585;--border:#dbe3ef;--blue:#2054c7;--soft:#ecf3ff;--line:#e8edf5;--shadow:0 3px 9px #1a375807,0 1px 2px #1a375804;--hero:#e2efff;--field:#ffffff;--key:#20499a;--warn:#924611;--warm:#fff2d9;--mint:#e7f7f2;--green:#087058}
+:root.dark{color-scheme:dark;--bg:#101929;--card:#18243a;--ink:#f1f5ff;--muted:#b3c4df;--border:#364763;--blue:#97bdff;--soft:#263e62;--line:#2c3d58;--hero:#1b335a;--field:#182843;--key:#bed5ff;--warn:#ffc78d;--warm:#493326;--mint:#163f40;--green:#88e4ca}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.48rem;cursor:pointer;background:none;border:0;padding:0;font-weight:600;line-height:1.3;font-size:.91rem}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #4484e7;outline-offset:3px}
+button:hover:not(:disabled){color:var(--blue)}
+svg.icon{display:block;flex-shrink:0;width:1.2rem;height:1.2rem;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.wrap{width:min(1160px,92%);margin:auto}
+.flex,header .wrap,.row,.bar,.tools,.chipset,.controls,.clock,.info,.choice{display:flex;align-items:center}
+.bar,header .wrap{justify-content:space-between;gap:12px}
+header{background:var(--card);border-bottom:1px solid var(--border)}
+header .wrap{min-height:78px}
+.brand{font-weight:750;font-size:1.52rem;letter-spacing:-.055em;gap:10px}
+.logo{width:41px;height:41px;color:var(--blue)}
+.tools{gap:18px}
+#home{gap:8px;font-size:.93rem}
+#home>.icon:first-child{color:var(--blue)}
+#home .name{max-width:24vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.down.icon{height:16px;width:16px}
+#format{padding:3px;border-radius:10px;background:var(--bg);gap:2px;border:1px solid var(--line)}
+#format button{height:31px;padding:0 12px;border-radius:7px;color:var(--muted);font-size:.875rem}
+#format [aria-pressed=true]{background:var(--card);color:var(--blue);box-shadow:0 1px 4px #10244926}
+.square{min-width:36px;height:36px;border:1px solid var(--border);border-radius:9px}
+main.wrap{padding:30px 0 24px}
+.hero,.panel,dialog{border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);background:var(--card);overflow:hidden}
+.hero{position:relative;isolation:isolate;background:var(--hero);padding:28px 32px 30px;border-color:color-mix(in srgb,var(--border) 64%,#82ade0)}
+.art{position:absolute;z-index:-2;right:0;bottom:0;height:100%;width:60%;pointer-events:none}
+.dark .art{filter:brightness(.63) saturate(.88)}
+.hero:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,var(--hero) 42%,color-mix(in srgb,var(--hero) 88%,transparent) 51%,transparent 76%);pointer-events:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.85rem,3vw,2.3rem);letter-spacing:-.047em;line-height:1.22;font-weight:735}
+.controls{align-items:end;gap:12px;margin:22px 0 17px;max-width:765px}
+.controls>div{min-width:0}
+.zfield{flex:1.55}.df{flex:1}.tf{flex:.86}
+label,.lab{display:block;font-size:.875rem;font-weight:650;margin:0 0 6px}
+.field,.btn,select{background:var(--field);border:1px solid var(--border);border-radius:10px}
+.field{width:100%;height:50px;padding:0 13px;font-size:1rem;box-shadow:0 1px 3px #213e6010;font-weight:550}
+.controls .field,.controls .btn{border-color:color-mix(in srgb,var(--border) 60%,#9baec9)}
+.field .icon{color:var(--muted)}
+#source{justify-content:flex-start;gap:10px}
+#sourceText{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#source .down{margin-left:auto}
+input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.72}
+.btn{min-height:40px;padding:9px 14px}
+.btn:hover:not(:disabled),.square:hover,.choice:hover,.chipset button:hover{background:var(--soft);border-color:var(--blue)}
+.btn.main,.btn.main:hover:not(:disabled){background:#235ad1;color:white;border-color:#235ad1}
+.btn.main:hover:not(:disabled){background:#1949b5}
+#now{height:50px;color:var(--blue)}
+.chipset{gap:8px;flex-wrap:wrap}
+.chipset button{min-height:34px;border-radius:99px;padding:6px 14px;color:var(--key);border:1px solid color-mix(in srgb,var(--border) 54%,#9fb6d3);font-size:.875rem;background:color-mix(in srgb,var(--field) 79%,transparent)}
+.chipset [aria-pressed=true],.chipset [aria-pressed=true]:hover{background:#2458c7;color:#fff;border-color:#2458c7}
+.chipset .icon{width:16px;height:16px}
+.grid{display:grid;grid-template-columns:minmax(0,2.14fr) minmax(310px,1fr);gap:22px;margin-top:24px;align-items:start}
+.panel{border-radius:18px}
+.panel>.bar{padding:21px 24px 18px}
+h2{font-size:1.35rem;line-height:1.25;letter-spacing:-.035em}
+.bar .flex{gap:10px}
+.panel .btn .icon,.link .icon{width:17px;height:17px}
+.row{gap:14px;margin:0 24px;border-top:1px solid var(--line);padding:17px 0}
+.medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:#2863d0;background:var(--soft)}
+.medal .icon{width:24px;height:24px}
+.day{background:#fff3d7;color:#ea9104}.day .icon{fill:#ffbc37}
+.night{background:#ebecff;color:#5758bf}.night .icon{fill:#8989ee}
+.dusk{background:#ffebdc;color:#df671a}
+.info{gap:9px;flex-wrap:wrap;line-height:1.3}
+.place{min-width:0;flex:1;overflow-wrap:anywhere}
+.info strong{font-size:1.125rem;letter-spacing:-.022em}
+.meta{font-size:.895rem;color:var(--muted);margin-top:3px}
+.tag{display:inline-flex;font-size:.78rem;font-weight:650;background:var(--soft);color:var(--blue);padding:3px 8px;border-radius:6px;line-height:1.22}
+.relative{color:var(--green);background:var(--mint)}
+.prev{color:var(--warn);background:var(--warm)}
+.clock{gap:13px;justify-content:flex-end}
+.value{text-align:right;min-width:110px}
+.time{font-size:1.51rem;font-weight:675;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.22;white-space:nowrap}
+.time small{font-size:.965rem;letter-spacing:-.015em;font-weight:650}
+.homeRow .time{color:var(--blue)}
+.remove,.space{width:32px;height:36px;flex-shrink:0;color:var(--muted);border-radius:7px}
+.remove:hover{background:var(--soft)}
+.remove .icon{width:17px}
+.actions{padding:17px 24px;border-top:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.link{color:var(--blue);font-weight:650;min-height:36px}
+aside.panel{padding:25px 23px 16px}
+aside h2{gap:10px;font-size:1.22rem}
+aside h2 .icon{color:var(--blue);width:22px;height:22px}
+aside p,dialog p{margin:14px 0;color:var(--muted);line-height:1.55}
+aside p{font-size:.975rem}
+aside b{color:var(--ink)}
+.example{padding:12px 15px;border-radius:11px;background:var(--soft);color:var(--key);font-size:.925rem}
+.example strong{font-variant-numeric:tabular-nums}
+h3{font-size:1rem;margin:20px 0 6px;letter-spacing:-.015em}
+.offset{display:grid;gap:8px;grid-template-columns:85px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;font-size:.9rem}
+.offset b{font-size:.875rem;color:var(--key);font-variant-numeric:tabular-nums}
+aside .link{width:100%;margin-top:9px}
+.note{font-size:.875rem;color:var(--muted);line-height:1.48}
+footer{margin-top:20px;text-align:center}
+.notice{padding:14px 18px;border-radius:12px;background:var(--warm);color:var(--warn);margin-top:15px}
+.notice button{margin:6px}
+dialog{width:min(510px,94%);color:var(--ink);padding:22px;max-height:88dvh;overflow:auto;box-shadow:0 17px 90px #0c245335}
+dialog::backdrop{background:#0e1f40a6}
+dialog .bar{margin-bottom:16px}
+#list{max-height:50dvh;overflow:auto;overscroll-behavior:contain;margin-top:10px}
+.choice{width:100%;padding:11px 8px;justify-content:space-between;text-align:left;gap:10px;border-bottom:1px solid var(--line);font-size:1rem}
+.choice small{display:block;font-size:.86rem;font-weight:400;color:var(--muted);margin-top:3px}
+.choice span+span{font-size:.875rem;color:var(--key);white-space:nowrap}
+#list h3{color:var(--blue);background:var(--soft);padding:6px 8px;margin:8px 0;position:sticky;top:0}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:10px;z-index:2}
+textarea{width:100%;height:170px;background:var(--bg)}
+@media(max-width:1060px){
+ .controls{max-width:77%;gap:8px}.field{padding:0 8px}.hero{padding:24px}
+ .df{flex:1.18}.tf{flex:1.05}.grid{gap:16px}
+ .panel>.bar,.actions{padding:18px}.row{margin:0 18px;gap:11px}
+ .art{width:56%}.tools{gap:10px}
+}
+@media(max-width:920px){
+ .grid{grid-template-columns:1fr}.wrap{width:94%}
+ .controls{max-width:100%}.art{width:63%}
+ .hero:after{background:linear-gradient(90deg,var(--hero) 38%,transparent 88%)}
+ .tf label{width:fit-content;background:var(--hero);border-radius:5px;padding:0 5px}
+ #home .prefix{display:none}.brand{font-size:1.3rem}
+}
+@media(max-width:720px){
+ header .wrap{flex-wrap:wrap;gap:10px;padding:13px 0}.tools{width:100%;justify-content:space-between}
+ #theme{position:absolute;right:4%;top:11px}#home .name{max-width:44vw}
+ .logo{width:34px;height:34px}main.wrap{padding-top:16px}.wrap{width:92%}
+ .hero{padding:20px 17px}.art{height:122px;width:72%;bottom:auto;top:0}
+ .hero:after{background:linear-gradient(0deg,var(--hero) calc(100% - 124px),transparent calc(100% - 72px)),linear-gradient(90deg,var(--hero) 28%,transparent 78%)}
+ h1{max-width:54%;font-size:1.72rem;line-height:1.1}
+ .controls{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;margin:22px 0 14px}
+ .zfield{grid-column:1/3;padding-right:89px}.tf label{padding:0}
+ #now{grid-row:1;grid-column:2;justify-self:end;padding:8px 11px}.zfield{grid-row:1}
+ .chipset{gap:6px}.chipset button{padding:6px 10px}
+ .grid{margin-top:16px}.field{font-size:1rem;height:46px}#now{height:46px}
+ .panel>.bar{padding:15px 14px}.panel h2{font-size:1.16rem}.panel .btn{padding:9px 11px}
+ .row{margin:0 12px;gap:8px}.medal{width:34px;height:34px}.medal .icon{width:20px;height:20px}
+ .info{gap:5px}.info strong{font-size:1rem}.time{font-size:1.26rem}.time small{font-size:.84rem}
+ .meta{font-size:.83rem}.clock{flex-direction:column-reverse;align-items:end;gap:4px}.value{min-width:91px}
+ .remove,.space{width:25px}.actions{padding:14px;gap:10px}.tag{font-size:.75rem;padding:2px 6px}
+ #format button{padding:0 9px}aside.panel{padding:20px}
+}
+@media(max-width:385px){.row .medal{display:none}.hero{padding:18px 12px}.controls{gap:9px}.field{padding:0 5px}#source>.icon:first-child{display:none}.panel h2{font-size:1.08rem}.panel .btn{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand flex"><svg class="logo" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="22" cy="22" r="18.5" stroke-width="3.7"/><path d="M22 10v12l8 5" stroke-width="3.4"/><path d="M8 11C14 16 30 16 36 11M8 33c6-5 22-5 28 0M22 4c-12 9-12 27 0 36m0 0c11-9 11-27 0-36" stroke-width="1.6" opacity=".36"/><circle cx="22" cy="22" r="2.4" fill="currentColor"/></svg>What Time Is It?</div>
+<div class="tools"><button id="home" title="Change home time zone"><i data-icon="house"></i><span class="name"><span class="prefix">Home · </span><span id="homeText"></span></span><i data-icon="down"></i></button>
+<div id="format" class="flex" role="group" aria-label="Result time format" title="Result time format. The time picker follows your device settings."><button id="h12">12h</button><button id="h24">24h</button></div>
+<button id="theme" class="square" aria-label="Toggle dark mode"></button></div>
+</div></header>
+<main class="wrap">
+<noscript>This converter needs JavaScript enabled in your browser.</noscript>
+<section class="hero">
+<svg class="art" viewBox="0 0 660 260" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#adcefa"/><stop offset=".43" stop-color="#fbe4d2"/><stop offset=".7" stop-color="#ffce99"/></linearGradient>
+<linearGradient id="hill" x2=".1" y2="1"><stop stop-color="#849fdb"/><stop offset="1" stop-color="#c2ceec"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff8d3"/><stop offset="1" stop-color="#ffdb84"/></linearGradient>
+<path id="pine" d="M0-100l5 24-2-1 6 14-4-1 9 16-7-3 10 18-8-3 11 19-9-3L23-5 3-9 2 0h-4l-1-9-20 4 12-15-9 3 11-19-8 3 10-18-7 3 9-16-4 1 6-14-2 1z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h660v260H0z"/>
+<circle cx="500" cy="99" r="65" fill="#ffe8aa" opacity=".19"/><circle cx="500" cy="99" r="49" fill="#fff4ce" opacity=".24"/><circle cx="500" cy="99" r="36" fill="url(#sun)"/>
+<g fill="#fffaf1" opacity=".72"><path d="M262 56h170c-16-4-24-4-34-4-6-11-18-14-29-11-17-23-52-14-55 4-11-4-24-1-28 7zM524 75h150V50c-17-10-43-13-56 5-13-4-33-1-36 11-22-1-29 5-58 9zM362 98h107c-26-3-30-2-46-7-11-3-27 3-61 7z"/></g>
+<g fill="none" stroke="#436799" stroke-width="1.8" stroke-linecap="round"><path d="M402 67q6-1 10 5 1-5 8-7M432 48q5-1 8 4 2-5 8-6M391 46q4 0 6 4 1-4 6-5"/></g>
+<path fill="#b4b7dc" d="M0 180l263-80 63 36 36-19 42 26 28-15 18 6 24-13 15 6 24-15 79 28 68-36v156H0z"/>
+<path fill="url(#hill)" d="M0 220l200-96 42 13 43-31 26 7 25-17 23 16 15 1 55 43 23-10 31 2 27-17 19-2 64-46 20 12 12 3 35 28v134H0z"/>
+<path fill="#f7f5ff" opacity=".83" d="M276 137l60-41 23 16 15 1 39 31-42-20 4 9-37-25-21 26 4-15zM528 130l65-47 20 12 12 3 35 28-37-19 5 11-34-25-10 16-6-1-24 25 6-15z"/>
+<path fill="#718ec9" d="M0 215l230-87 43 10 39 20 19 2 15 9 57 9 17 7 39-6 37-16 30-3 35-18 28-3 45-21 26-4v146H0z"/>
+<path fill="#9cbbdf" d="M340 184H534L405 245H140L282 213Z"/><path stroke="#f9e3d4" stroke-width="2" d="M418 187h59m-48 6h37m-67 6h55"/>
+<path fill="#5582bb" d="M130 290L130.0 254L178.2 245L226.4 227L274.5 211L322.7 217L370.9 210L419.1 202L467.3 196L515.5 187L563.6 174L611.8 170L660.0 157V290Z"/><g fill="#5582bb"><use href="#pine" transform="translate(130 258) scale(0.07)"/><use href="#pine" transform="translate(136 257) scale(0.06)"/><use href="#pine" transform="translate(139 256) scale(0.04)"/><use href="#pine" transform="translate(145 255) scale(0.09)"/><use href="#pine" transform="translate(149 254) scale(0.03)"/><use href="#pine" transform="translate(155 253) scale(0.05)"/><use href="#pine" transform="translate(159 253) scale(0.10)"/><use href="#pine" transform="translate(164 252) scale(0.03)"/><use href="#pine" transform="translate(168 251) scale(0.08)"/><use href="#pine" transform="translate(174 250) scale(0.06)"/><use href="#pine" transform="translate(179 249) scale(0.07)"/><use href="#pine" transform="translate(184 247) scale(0.08)"/><use href="#pine" transform="translate(188 245) scale(0.07)"/><use href="#pine" transform="translate(192 244) scale(0.11)"/><use href="#pine" transform="translate(199 241) scale(0.06)"/><use href="#pine" transform="translate(206 239) scale(0.03)"/><use href="#pine" transform="translate(210 237) scale(0.05)"/><use href="#pine" transform="translate(215 235) scale(0.08)"/><use href="#pine" transform="translate(219 234) scale(0.06)"/><use href="#pine" transform="translate(226 231) scale(0.07)"/><use href="#pine" transform="translate(232 229) scale(0.04)"/><use href="#pine" transform="translate(239 227) scale(0.06)"/><use href="#pine" transform="translate(246 224) scale(0.05)"/><use href="#pine" transform="translate(250 223) scale(0.12)"/><use href="#pine" transform="translate(254 222) scale(0.04)"/><use href="#pine" transform="translate(260 220) scale(0.06)"/><use href="#pine" transform="translate(267 218) scale(0.09)"/><use href="#pine" transform="translate(274 215) scale(0.12)"/><use href="#pine" transform="translate(277 215) scale(0.05)"/><use href="#pine" transform="translate(284 216) scale(0.12)"/><use href="#pine" transform="translate(291 217) scale(0.05)"/><use href="#pine" transform="translate(294 217) scale(0.08)"/><use href="#pine" transform="translate(298 218) scale(0.13)"/><use href="#pine" transform="translate(304 219) scale(0.13)"/><use href="#pine" transform="translate(310 219) scale(0.06)"/><use href="#pine" transform="translate(315 220) scale(0.05)"/><use href="#pine" transform="translate(322 221) scale(0.05)"/><use href="#pine" transform="translate(325 221) scale(0.06)"/><use href="#pine" transform="translate(330 220) scale(0.05)"/><use href="#pine" transform="translate(334 219) scale(0.12)"/><use href="#pine" transform="translate(340 218) scale(0.12)"/><use href="#pine" transform="translate(345 218) scale(0.08)"/><use href="#pine" transform="translate(348 217) scale(0.09)"/><use href="#pine" transform="translate(351 217) scale(0.07)"/><use href="#pine" transform="translate(356 216) scale(0.06)"/><use href="#pine" transform="translate(361 215) scale(0.09)"/><use href="#pine" transform="translate(368 214) scale(0.06)"/><use href="#pine" transform="translate(374 213) scale(0.11)"/><use href="#pine" transform="translate(378 213) scale(0.12)"/><use href="#pine" transform="translate(383 212) scale(0.10)"/><use href="#pine" transform="translate(390 211) scale(0.09)"/><use href="#pine" transform="translate(394 210) scale(0.09)"/><use href="#pine" transform="translate(400 209) scale(0.14)"/><use href="#pine" transform="translate(404 209) scale(0.09)"/><use href="#pine" transform="translate(411 207) scale(0.08)"/><use href="#pine" transform="translate(417 206) scale(0.10)"/><use href="#pine" transform="translate(421 206) scale(0.11)"/><use href="#pine" transform="translate(424 205) scale(0.15)"/><use href="#pine" transform="translate(430 205) scale(0.14)"/><use href="#pine" transform="translate(433 204) scale(0.09)"/><use href="#pine" transform="translate(436 204) scale(0.05)"/><use href="#pine" transform="translate(439 204) scale(0.06)"/><use href="#pine" transform="translate(446 203) scale(0.10)"/><use href="#pine" transform="translate(452 202) scale(0.06)"/><use href="#pine" transform="translate(458 201) scale(0.14)"/><use href="#pine" transform="translate(464 200) scale(0.08)"/><use href="#pine" transform="translate(469 200) scale(0.15)"/><use href="#pine" transform="translate(475 199) scale(0.10)"/><use href="#pine" transform="translate(482 197) scale(0.16)"/><use href="#pine" transform="translate(486 197) scale(0.14)"/><use href="#pine" transform="translate(491 196) scale(0.12)"/><use href="#pine" transform="translate(495 195) scale(0.13)"/><use href="#pine" transform="translate(502 194) scale(0.12)"/><use href="#pine" transform="translate(508 192) scale(0.05)"/><use href="#pine" transform="translate(511 192) scale(0.17)"/><use href="#pine" transform="translate(517 191) scale(0.16)"/><use href="#pine" transform="translate(521 190) scale(0.14)"/><use href="#pine" transform="translate(524 189) scale(0.05)"/><use href="#pine" transform="translate(531 187) scale(0.15)"/><use href="#pine" transform="translate(534 186) scale(0.18)"/><use href="#pine" transform="translate(539 185) scale(0.07)"/><use href="#pine" transform="translate(545 183) scale(0.07)"/><use href="#pine" transform="translate(552 181) scale(0.10)"/><use href="#pine" transform="translate(556 180) scale(0.18)"/><use href="#pine" transform="translate(560 179) scale(0.06)"/><use href="#pine" transform="translate(564 178) scale(0.11)"/><use href="#pine" transform="translate(567 178) scale(0.14)"/><use href="#pine" transform="translate(572 177) scale(0.17)"/><use href="#pine" transform="translate(578 177) scale(0.17)"/><use href="#pine" transform="translate(585 176) scale(0.15)"/><use href="#pine" transform="translate(591 176) scale(0.14)"/><use href="#pine" transform="translate(598 175) scale(0.08)"/><use href="#pine" transform="translate(605 175) scale(0.10)"/><use href="#pine" transform="translate(608 174) scale(0.08)"/><use href="#pine" transform="translate(615 173) scale(0.11)"/><use href="#pine" transform="translate(621 172) scale(0.18)"/><use href="#pine" transform="translate(625 170) scale(0.06)"/><use href="#pine" transform="translate(631 169) scale(0.17)"/><use href="#pine" transform="translate(634 168) scale(0.10)"/><use href="#pine" transform="translate(639 167) scale(0.12)"/><use href="#pine" transform="translate(643 166) scale(0.14)"/><use href="#pine" transform="translate(648 164) scale(0.12)"/><use href="#pine" transform="translate(653 163) scale(0.13)"/></g><path fill="#305d98" d="M230 290L230.0 259L269.1 249L308.2 244L347.3 235L386.4 221L425.5 214L464.5 217L503.6 209L542.7 199L581.8 192L620.9 176L660.0 169V290Z"/><g fill="#305d98"><use href="#pine" transform="translate(230 263) scale(0.17)"/><use href="#pine" transform="translate(237 261) scale(0.11)"/><use href="#pine" transform="translate(243 260) scale(0.10)"/><use href="#pine" transform="translate(249 258) scale(0.12)"/><use href="#pine" transform="translate(256 256) scale(0.17)"/><use href="#pine" transform="translate(264 254) scale(0.12)"/><use href="#pine" transform="translate(273 252) scale(0.13)"/><use href="#pine" transform="translate(279 252) scale(0.17)"/><use href="#pine" transform="translate(286 251) scale(0.19)"/><use href="#pine" transform="translate(291 250) scale(0.20)"/><use href="#pine" transform="translate(298 249) scale(0.16)"/><use href="#pine" transform="translate(302 249) scale(0.15)"/><use href="#pine" transform="translate(311 247) scale(0.18)"/><use href="#pine" transform="translate(315 246) scale(0.15)"/><use href="#pine" transform="translate(324 244) scale(0.11)"/><use href="#pine" transform="translate(333 242) scale(0.12)"/><use href="#pine" transform="translate(339 241) scale(0.10)"/><use href="#pine" transform="translate(344 240) scale(0.10)"/><use href="#pine" transform="translate(350 238) scale(0.07)"/><use href="#pine" transform="translate(354 237) scale(0.09)"/><use href="#pine" transform="translate(363 233) scale(0.07)"/><use href="#pine" transform="translate(370 231) scale(0.09)"/><use href="#pine" transform="translate(378 228) scale(0.23)"/><use href="#pine" transform="translate(386 225) scale(0.06)"/><use href="#pine" transform="translate(391 224) scale(0.12)"/><use href="#pine" transform="translate(399 223) scale(0.09)"/><use href="#pine" transform="translate(407 221) scale(0.20)"/><use href="#pine" transform="translate(413 220) scale(0.22)"/><use href="#pine" transform="translate(422 219) scale(0.19)"/><use href="#pine" transform="translate(426 218) scale(0.07)"/><use href="#pine" transform="translate(432 219) scale(0.22)"/><use href="#pine" transform="translate(439 219) scale(0.12)"/><use href="#pine" transform="translate(448 220) scale(0.10)"/><use href="#pine" transform="translate(453 220) scale(0.09)"/><use href="#pine" transform="translate(459 221) scale(0.25)"/><use href="#pine" transform="translate(463 221) scale(0.20)"/><use href="#pine" transform="translate(471 220) scale(0.16)"/><use href="#pine" transform="translate(477 218) scale(0.08)"/><use href="#pine" transform="translate(484 217) scale(0.18)"/><use href="#pine" transform="translate(490 216) scale(0.08)"/><use href="#pine" transform="translate(497 214) scale(0.21)"/><use href="#pine" transform="translate(505 213) scale(0.16)"/><use href="#pine" transform="translate(512 211) scale(0.27)"/><use href="#pine" transform="translate(517 210) scale(0.14)"/><use href="#pine" transform="translate(524 208) scale(0.24)"/><use href="#pine" transform="translate(530 206) scale(0.27)"/><use href="#pine" transform="translate(538 204) scale(0.17)"/><use href="#pine" transform="translate(543 203) scale(0.09)"/><use href="#pine" transform="translate(552 201) scale(0.10)"/><use href="#pine" transform="translate(557 200) scale(0.21)"/><use href="#pine" transform="translate(562 200) scale(0.19)"/><use href="#pine" transform="translate(568 198) scale(0.19)"/><use href="#pine" transform="translate(572 198) scale(0.20)"/><use href="#pine" transform="translate(577 197) scale(0.14)"/><use href="#pine" transform="translate(582 196) scale(0.09)"/><use href="#pine" transform="translate(587 194) scale(0.10)"/><use href="#pine" transform="translate(595 191) scale(0.15)"/><use href="#pine" transform="translate(600 189) scale(0.14)"/><use href="#pine" transform="translate(604 187) scale(0.16)"/><use href="#pine" transform="translate(611 184) scale(0.09)"/><use href="#pine" transform="translate(616 182) scale(0.19)"/><use href="#pine" transform="translate(621 180) scale(0.17)"/><use href="#pine" transform="translate(628 179) scale(0.29)"/><use href="#pine" transform="translate(634 178) scale(0.28)"/><use href="#pine" transform="translate(639 177) scale(0.27)"/><use href="#pine" transform="translate(644 176) scale(0.21)"/><use href="#pine" transform="translate(651 175) scale(0.12)"/></g><path fill="#183c72" d="M345 290L345.0 260L373.6 259L402.3 253L430.9 250L459.5 248L488.2 240L516.8 234L545.5 228L574.1 220L602.7 212L631.4 207L660.0 201V290Z"/><g fill="#183c72"><use href="#pine" transform="translate(345 264) scale(0.35)"/><use href="#pine" transform="translate(353 264) scale(0.38)"/><use href="#pine" transform="translate(361 263) scale(0.38)"/><use href="#pine" transform="translate(366 263) scale(0.17)"/><use href="#pine" transform="translate(374 263) scale(0.32)"/><use href="#pine" transform="translate(381 261) scale(0.32)"/><use href="#pine" transform="translate(390 260) scale(0.30)"/><use href="#pine" transform="translate(395 259) scale(0.21)"/><use href="#pine" transform="translate(404 257) scale(0.30)"/><use href="#pine" transform="translate(413 256) scale(0.18)"/><use href="#pine" transform="translate(420 255) scale(0.11)"/><use href="#pine" transform="translate(426 255) scale(0.41)"/><use href="#pine" transform="translate(434 254) scale(0.33)"/><use href="#pine" transform="translate(439 253) scale(0.28)"/><use href="#pine" transform="translate(450 253) scale(0.27)"/><use href="#pine" transform="translate(459 252) scale(0.41)"/><use href="#pine" transform="translate(468 250) scale(0.19)"/><use href="#pine" transform="translate(475 248) scale(0.14)"/><use href="#pine" transform="translate(481 246) scale(0.33)"/><use href="#pine" transform="translate(490 244) scale(0.30)"/><use href="#pine" transform="translate(495 243) scale(0.26)"/><use href="#pine" transform="translate(500 242) scale(0.13)"/><use href="#pine" transform="translate(511 239) scale(0.27)"/><use href="#pine" transform="translate(522 237) scale(0.45)"/><use href="#pine" transform="translate(532 235) scale(0.14)"/><use href="#pine" transform="translate(539 233) scale(0.35)"/><use href="#pine" transform="translate(550 231) scale(0.19)"/><use href="#pine" transform="translate(556 229) scale(0.17)"/><use href="#pine" transform="translate(567 226) scale(0.20)"/><use href="#pine" transform="translate(573 224) scale(0.27)"/><use href="#pine" transform="translate(582 222) scale(0.35)"/><use href="#pine" transform="translate(590 220) scale(0.46)"/><use href="#pine" transform="translate(601 216) scale(0.23)"/><use href="#pine" transform="translate(606 215) scale(0.29)"/><use href="#pine" transform="translate(617 214) scale(0.25)"/><use href="#pine" transform="translate(628 212) scale(0.70)"/><use href="#pine" transform="translate(634 210) scale(0.30)"/><use href="#pine" transform="translate(642 209) scale(0.27)"/><use href="#pine" transform="translate(652 207) scale(0.31)"/></g>
+</svg>
+<h1>Time zone converter</h1>
+<div class="controls">
+<div class="zfield"><span class="lab" id="zlabel">From time zone</span><button class="field" id="source" aria-labelledby="zlabel sourceText"><i data-icon="globe"></i><span id="sourceText"></span><i data-icon="down"></i></button></div>
+<div class="df"><label for="date">Date</label><input class="field" id="date" type="date" min="1970-01-01" max="9998-12-31" required></div>
+<div class="tf"><label for="time">Time</label><input class="field" id="time" type="time" required></div>
+<button class="btn" id="now" title="Use the current date and time in the selected zone"><i data-icon="clock"></i>Now</button>
+</div>
+<div class="chipset" id="quick" role="group" aria-label="Quick source zones"></div>
+</section>
+<div id="warning" class="notice" role="alert" hidden></div>
+<div class="grid">
+<section class="panel">
+<div class="bar"><h2>Converted times</h2><button class="btn main" id="add"><i data-icon="plus"></i>Add city</button></div>
+<div id="rows" aria-live="polite" aria-atomic="true"></div>
+<div class="actions flex"><button class="btn" id="copy"><i data-icon="copy"></i>Copy times</button><button class="btn" id="share"><i data-icon="link"></i>Share link</button></div>
+</section>
+<aside class="panel">
+<h2 class="flex"><i data-icon="book"></i>UTC cheat sheet</h2>
+<p><b>UTC</b> stands for Coordinated Universal Time. It’s the world’s time reference and never changes for daylight saving.</p>
+<div class="example"><strong>UTC−5</strong> is 5 hours behind UTC.<br><strong>UTC+3</strong> is 3 hours ahead of UTC.</div>
+<h3>Common offsets</h3>
+<div class="note" id="guideDate"></div>
+<div id="guide"></div>
+<button class="link" id="browse"><i data-icon="globe"></i>Browse all offsets</button>
+<div class="note">Some countries span several zones. Choose a city for the most accurate result.</div>
+</aside>
+</div>
+<footer class="note" id="foot">Your home zone, cities and display preferences are saved in this browser.</footer>
+</main>
+<dialog id="picker" aria-labelledby="pickTitle">
+<div class="bar"><h2 id="pickTitle"></h2><button class="square" aria-label="Close" data-close><i data-icon="x"></i></button></div>
+<button id="useDevice" class="link" hidden></button>
+<input id="search" class="field" type="search" placeholder="Search city, country or UTC offset" aria-label="Search city, country or UTC offset" autocomplete="off">
+<div id="list"></div>
+<div class="note" id="tip" hidden>City offsets can change with daylight saving. For a fixed game clock, search an offset such as UTC−7 or UTC+5:30.</div>
+</dialog>
+<dialog id="message" aria-labelledby="msgTitle"><div class="bar"><h2 id="msgTitle"></h2><button class="square" aria-label="Close" data-close><i data-icon="x"></i></button></div><p id="detail"></p><textarea id="manual" readonly aria-label="Text to copy"></textarea></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+ house:'M3 10l9-7 9 7v10H15v-7H9v7H3z',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2C5 7 5 17 12 22 19 17 19 7 12 2',
+ down:'M6 9l6 6 6-6',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ moon:'M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z',
+ night:'M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14ZM17 3v5m-2.5-2.5h5M21 9v1',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4L20 20M20 4l-1.6 1.6M5.6 18.4L4 20',
+ dusk:'M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 3v4M4 8l2 2m12 0 2-2',
+ book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+ plus:'M12 5v14M5 12h14',x:'M5 5l14 14M5 19L19 5',
+ copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+ link:'M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2'
+};
+function icon(id){return '<svg class="icon '+id+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(x=>x.outerHTML=icon(x.dataset.icon));
+const ET='America/New_York',CT='America/Chicago',MT='America/Denver',PT='America/Los_Angeles',UTC='UTC';
+const us={[ET]:'Eastern',[CT]:'Central',[MT]:'Mountain',[PT]:'Pacific'};
+const aliases={
+ [ET]:'ET EST EDT Virginia Washington DC Miami Atlanta Boston Philadelphia Orlando',
+ [CT]:'CT CST CDT Dallas Houston Nashville Minneapolis New Orleans',
+ [MT]:'MT MST MDT Salt Lake City Utah WGU Boise Colorado',
+ [PT]:'PT PST PDT Seattle San Francisco Portland Las Vegas California',
+ 'America/Phoenix':'Arizona MST','Asia/Kolkata':'India Delhi Mumbai Bangalore Calcutta IST',
+ 'Europe/London':'UK England Edinburgh GMT BST','Asia/Shanghai':'Beijing China',
+ 'Europe/Berlin':'Frankfurt Munich Germany CET','Asia/Dubai':'UAE Abu Dhabi',
+ 'Australia/Sydney':'Canberra NSW','America/Toronto':'Ottawa Montreal',
+ 'Asia/Tokyo':'JST Osaka','Europe/Kyiv':'Kiev','Asia/Manila':'Philippines PHT',
+ 'Asia/Seoul':'South Korea KST','America/Sao_Paulo':'Rio de Janeiro Brasilia',
+ 'Europe/Paris':'France CET','Pacific/Auckland':'Wellington New Zealand'
+};
+const regions=new Intl.DisplayNames(['en'],{type:'region'});
+const zones=new Map([[UTC,{id:UTC,city:'UTC',country:'Coordinated Universal Time',alias:'GMT Zulu'}]]);
+// Single-country zone labels from the public-domain IANA zone.tab, 2026f.
+const entries=["AD Europe/Andorra","AE Asia/Dubai","AF Asia/Kabul","AG America/Antigua","AI America/Anguilla","AL Europe/Tirane","AM Asia/Yerevan","AO Africa/Luanda","AQ Antarctica/McMurdo","AQ Antarctica/Casey","AQ Antarctica/Davis","AQ Antarctica/DumontDUrville","AQ Antarctica/Mawson","AQ Antarctica/Palmer","AQ Antarctica/Rothera","AQ Antarctica/Syowa","AQ Antarctica/Troll","AQ Antarctica/Vostok","AR America/Argentina/Buenos_Aires","AR America/Argentina/Cordoba","AR America/Argentina/Salta","AR America/Argentina/Jujuy","AR America/Argentina/Tucuman","AR America/Argentina/Catamarca","AR America/Argentina/La_Rioja","AR America/Argentina/San_Juan","AR America/Argentina/Mendoza","AR America/Argentina/San_Luis","AR America/Argentina/Rio_Gallegos","AR America/Argentina/Ushuaia","AS Pacific/Pago_Pago","AT Europe/Vienna","AU Australia/Lord_Howe","AU Antarctica/Macquarie","AU Australia/Hobart","AU Australia/Melbourne","AU Australia/Sydney","AU Australia/Broken_Hill","AU Australia/Brisbane","AU Australia/Lindeman","AU Australia/Adelaide","AU Australia/Darwin","AU Australia/Perth","AU Australia/Eucla","AW America/Aruba","AX Europe/Mariehamn","AZ Asia/Baku","BA Europe/Sarajevo","BB America/Barbados","BD Asia/Dhaka","BE Europe/Brussels","BF Africa/Ouagadougou","BG Europe/Sofia","BH Asia/Bahrain","BI Africa/Bujumbura","BJ Africa/Porto-Novo","BL America/St_Barthelemy","BM Atlantic/Bermuda","BN Asia/Brunei","BO America/La_Paz","BQ America/Kralendijk","BR America/Noronha","BR America/Belem","BR America/Fortaleza","BR America/Recife","BR America/Araguaina","BR America/Maceio","BR America/Bahia","BR America/Sao_Paulo","BR America/Campo_Grande","BR America/Cuiaba","BR America/Santarem","BR America/Porto_Velho","BR America/Boa_Vista","BR America/Manaus","BR America/Eirunepe","BR America/Rio_Branco","BS America/Nassau","BT Asia/Thimphu","BW Africa/Gaborone","BY Europe/Minsk","BZ America/Belize","CA America/St_Johns","CA America/Halifax","CA America/Glace_Bay","CA America/Moncton","CA America/Goose_Bay","CA America/Blanc-Sablon","CA America/Toronto","CA America/Iqaluit","CA America/Atikokan","CA America/Winnipeg","CA America/Resolute","CA America/Rankin_Inlet","CA America/Regina","CA America/Swift_Current","CA America/Edmonton","CA America/Cambridge_Bay","CA America/Inuvik","CA America/Vancouver","CA America/Creston","CA America/Dawson_Creek","CA America/Fort_Nelson","CA America/Whitehorse","CA America/Dawson","CC Indian/Cocos","CD Africa/Kinshasa","CD Africa/Lubumbashi","CF Africa/Bangui","CG Africa/Brazzaville","CH Europe/Zurich","CI Africa/Abidjan","CK Pacific/Rarotonga","CL America/Santiago","CL America/Coyhaique","CL America/Punta_Arenas","CL Pacific/Easter","CM Africa/Douala","CN Asia/Shanghai","CN Asia/Urumqi","CO America/Bogota","CR America/Costa_Rica","CU America/Havana","CV Atlantic/Cape_Verde","CW America/Curacao","CX Indian/Christmas","CY Asia/Nicosia","CY Asia/Famagusta","CZ Europe/Prague","DE Europe/Berlin","DE Europe/Busingen","DJ Africa/Djibouti","DK Europe/Copenhagen","DM America/Dominica","DO America/Santo_Domingo","DZ Africa/Algiers","EC America/Guayaquil","EC Pacific/Galapagos","EE Europe/Tallinn","EG Africa/Cairo","EH Africa/El_Aaiun","ER Africa/Asmara","ES Europe/Madrid","ES Africa/Ceuta","ES Atlantic/Canary","ET Africa/Addis_Ababa","FI Europe/Helsinki","FJ Pacific/Fiji","FK Atlantic/Stanley","FM Pacific/Chuuk","FM Pacific/Pohnpei","FM Pacific/Kosrae","FO Atlantic/Faroe","FR Europe/Paris","GA Africa/Libreville","GB Europe/London","GD America/Grenada","GE Asia/Tbilisi","GF America/Cayenne","GG Europe/Guernsey","GH Africa/Accra","GI Europe/Gibraltar","GL America/Nuuk","GL America/Danmarkshavn","GL America/Scoresbysund","GL America/Thule","GM Africa/Banjul","GN Africa/Conakry","GP America/Guadeloupe","GQ Africa/Malabo","GR Europe/Athens","GS Atlantic/South_Georgia","GT America/Guatemala","GU Pacific/Guam","GW Africa/Bissau","GY America/Guyana","HK Asia/Hong_Kong","HN America/Tegucigalpa","HR Europe/Zagreb","HT America/Port-au-Prince","HU Europe/Budapest","ID Asia/Jakarta","ID Asia/Pontianak","ID Asia/Makassar","ID Asia/Jayapura","IE Europe/Dublin","IL Asia/Jerusalem","IM Europe/Isle_of_Man","IN Asia/Kolkata","IO Indian/Chagos","IQ Asia/Baghdad","IR Asia/Tehran","IS Atlantic/Reykjavik","IT Europe/Rome","JE Europe/Jersey","JM America/Jamaica","JO Asia/Amman","JP Asia/Tokyo","KE Africa/Nairobi","KG Asia/Bishkek","KH Asia/Phnom_Penh","KI Pacific/Tarawa","KI Pacific/Kanton","KI Pacific/Kiritimati","KM Indian/Comoro","KN America/St_Kitts","KP Asia/Pyongyang","KR Asia/Seoul","KW Asia/Kuwait","KY America/Cayman","KZ Asia/Almaty","KZ Asia/Qyzylorda","KZ Asia/Qostanay","KZ Asia/Aqtobe","KZ Asia/Aqtau","KZ Asia/Atyrau","KZ Asia/Oral","LA Asia/Vientiane","LB Asia/Beirut","LC America/St_Lucia","LI Europe/Vaduz","LK Asia/Colombo","LR Africa/Monrovia","LS Africa/Maseru","LT Europe/Vilnius","LU Europe/Luxembourg","LV Europe/Riga","LY Africa/Tripoli","MA Africa/Casablanca","MC Europe/Monaco","MD Europe/Chisinau","ME Europe/Podgorica","MF America/Marigot","MG Indian/Antananarivo","MH Pacific/Majuro","MH Pacific/Kwajalein","MK Europe/Skopje","ML Africa/Bamako","MM Asia/Yangon","MN Asia/Ulaanbaatar","MN Asia/Hovd","MO Asia/Macau","MP Pacific/Saipan","MQ America/Martinique","MR Africa/Nouakchott","MS America/Montserrat","MT Europe/Malta","MU Indian/Mauritius","MV Indian/Maldives","MW Africa/Blantyre","MX America/Mexico_City","MX America/Cancun","MX America/Merida","MX America/Monterrey","MX America/Matamoros","MX America/Chihuahua","MX America/Ciudad_Juarez","MX America/Ojinaga","MX America/Mazatlan","MX America/Bahia_Banderas","MX America/Hermosillo","MX America/Tijuana","MY Asia/Kuala_Lumpur","MY Asia/Kuching","MZ Africa/Maputo","NA Africa/Windhoek","NC Pacific/Noumea","NE Africa/Niamey","NF Pacific/Norfolk","NG Africa/Lagos","NI America/Managua","NL Europe/Amsterdam","NO Europe/Oslo","NP Asia/Kathmandu","NR Pacific/Nauru","NU Pacific/Niue","NZ Pacific/Auckland","NZ Pacific/Chatham","OM Asia/Muscat","PA America/Panama","PE America/Lima","PF Pacific/Tahiti","PF Pacific/Marquesas","PF Pacific/Gambier","PG Pacific/Port_Moresby","PG Pacific/Bougainville","PH Asia/Manila","PK Asia/Karachi","PL Europe/Warsaw","PM America/Miquelon","PN Pacific/Pitcairn","PR America/Puerto_Rico","PS Asia/Gaza","PS Asia/Hebron","PT Europe/Lisbon","PT Atlantic/Madeira","PT Atlantic/Azores","PW Pacific/Palau","PY America/Asuncion","QA Asia/Qatar","RE Indian/Reunion","RO Europe/Bucharest","RS Europe/Belgrade","RU Europe/Kaliningrad","RU Europe/Moscow","UA Europe/Simferopol","RU Europe/Kirov","RU Europe/Volgograd","RU Europe/Astrakhan","RU Europe/Saratov","RU Europe/Ulyanovsk","RU Europe/Samara","RU Asia/Yekaterinburg","RU Asia/Omsk","RU Asia/Novosibirsk","RU Asia/Barnaul","RU Asia/Tomsk","RU Asia/Novokuznetsk","RU Asia/Krasnoyarsk","RU Asia/Irkutsk","RU Asia/Chita","RU Asia/Yakutsk","RU Asia/Khandyga","RU Asia/Vladivostok","RU Asia/Ust-Nera","RU Asia/Magadan","RU Asia/Sakhalin","RU Asia/Srednekolymsk","RU Asia/Kamchatka","RU Asia/Anadyr","RW Africa/Kigali","SA Asia/Riyadh","SB Pacific/Guadalcanal","SC Indian/Mahe","SD Africa/Khartoum","SE Europe/Stockholm","SG Asia/Singapore","SH Atlantic/St_Helena","SI Europe/Ljubljana","SJ Arctic/Longyearbyen","SK Europe/Bratislava","SL Africa/Freetown","SM Europe/San_Marino","SN Africa/Dakar","SO Africa/Mogadishu","SR America/Paramaribo","SS Africa/Juba","ST Africa/Sao_Tome","SV America/El_Salvador","SX America/Lower_Princes","SY Asia/Damascus","SZ Africa/Mbabane","TC America/Grand_Turk","TD Africa/Ndjamena","TF Indian/Kerguelen","TG Africa/Lome","TH Asia/Bangkok","TJ Asia/Dushanbe","TK Pacific/Fakaofo","TL Asia/Dili","TM Asia/Ashgabat","TN Africa/Tunis","TO Pacific/Tongatapu","TR Europe/Istanbul","TT America/Port_of_Spain","TV Pacific/Funafuti","TW Asia/Taipei","TZ Africa/Dar_es_Salaam","UA Europe/Kyiv","UG Africa/Kampala","UM Pacific/Midway","UM Pacific/Wake","US America/New_York","US America/Detroit","US America/Kentucky/Louisville","US America/Kentucky/Monticello","US America/Indiana/Indianapolis","US America/Indiana/Vincennes","US America/Indiana/Winamac","US America/Indiana/Marengo","US America/Indiana/Petersburg","US America/Indiana/Vevay","US America/Chicago","US America/Indiana/Tell_City","US America/Indiana/Knox","US America/Menominee","US America/North_Dakota/Center","US America/North_Dakota/New_Salem","US America/North_Dakota/Beulah","US America/Denver","US America/Boise","US America/Phoenix","US America/Los_Angeles","US America/Anchorage","US America/Juneau","US America/Sitka","US America/Metlakatla","US America/Yakutat","US America/Nome","US America/Adak","US Pacific/Honolulu","UY America/Montevideo","UZ Asia/Samarkand","UZ Asia/Tashkent","VA Europe/Vatican","VC America/St_Vincent","VE America/Caracas","VG America/Tortola","VI America/St_Thomas","VN Asia/Ho_Chi_Minh","VU Pacific/Efate","WF Pacific/Wallis","WS Pacific/Apia","YE Asia/Aden","YT Indian/Mayotte","ZA Africa/Johannesburg","ZM Africa/Lusaka","ZW Africa/Harare"];
+for(const item of entries){
+ const [cc,id]=item.split(' ');
+ zones.set(id,{id,city:id.split('/').pop().replaceAll('_',' '),country:regions.of(cc),alias:cc+' '+(aliases[id]||'')});
+}
+const pad=n=>String(n).padStart(2,'0');
+function offset(m){if(m===0)return 'UTC±0';return 'UTC'+(m>0?'+':'−')+Math.floor(Math.abs(m)/60)+(m%60?':'+pad(Math.abs(m)%60):'')}
+for(let m=-720;m<=840;m+=15){
+ if(!m)continue;
+ const id=offset(m);
+ zones.set(id,{id,city:id,country:'Fixed offset',alias:'fixed',fixed:m});
+}
+const fmt=new Map(),unavailable=new Set();
+function formatter(id){
+ if(!fmt.has(id))fmt.set(id,new Intl.DateTimeFormat('en-US',{timeZone:id,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));
+ return fmt.get(id);
+}
+function supported(id){
+ if(!zones.has(id)||unavailable.has(id))return false;
+ if(zones.get(id).fixed)return true;
+ try{formatter(id);return true}catch{unavailable.add(id);return false}
+}
+function deviceZone(){
+ const id=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ if(supported(id))return id;
+ for(const z of zones.keys())if(supported(z)&&!zones.get(z).fixed&&formatter(z).resolvedOptions().timeZone===id)return z;
+ return null;
+}
+const minute=60000, day=86400000;
+function shift(id,t){
+ if(zones.get(id).fixed)return zones.get(id).fixed;
+ if(id===UTC)return 0;
+ const p={};for(const x of formatter(id).formatToParts(t))p[x.type]=Number(x.value);
+ return (Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-Math.floor(t/minute)*minute)/minute;
+}
+// A wall time can have zero, one or two corresponding instants.
+// Try nearby offsets and accept only candidates that round-trip.
+function resolveWall(id,wall){
+ const offsets=new Set([-2,-1,0,1,2].map(n=>shift(id,wall+n*day)));
+ return [...offsets].map(m=>wall-m*minute).filter(t=>t+shift(id,t)*minute===wall).sort((a,b)=>a-b);
+}
+const dateFmt=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+function displayTime(d){
+ const h=d.getUTCHours(),mm=pad(d.getUTCMinutes());
+ return is24?pad(h)+':'+mm:(h%12||12)+':'+mm+(h<12?' AM':' PM');
+}
+function local(id,t){
+ const off=shift(id,t),d=new Date(t+off*minute),iso=d.toISOString();
+ return {off,ymd:iso.split('T')[0],hm:iso.split('T')[1].slice(0,5),time:displayTime(d),date:dateFmt.format(d),year:d.getUTCFullYear(),h:d.getUTCHours(),n:Math.floor(+d/day)};
+}
+function title(id){return us[id]?us[id]+' Time':zones.get(id).city}
+const key='what-time-is-it.v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const params=new URLSearchParams(location.hash.slice(1));
+const shared=params.get('at'),stamp=Date.parse(shared);
+const hasShared=Number.isFinite(stamp)&&stamp>=Date.UTC(1970,0,1)&&stamp<Date.UTC(9999,0,1);
+let home=supported(saved.home)?saved.home:(hasShared?deviceZone()||ET:ET);
+let cities=[...new Set((Array.isArray(saved.cities)?saved.cities:['Europe/London','Asia/Tokyo','Australia/Sydney']).filter(supported))];
+let is24=saved.is24===true,dark=saved.dark===true;
+let source=hasShared?UTC:home,instant=null,choice=null,current=[],mode='',items=[],toastTimer;
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify({home,cities,is24,dark}))}
+ catch{$('foot').textContent='Browser storage is unavailable. Settings will last for this visit only.'}
+}
+function loadInstant(t){
+ t=Math.floor(t/minute)*minute;
+ const d=local(source,t);
+ $('date').value=d.ymd;$('time').value=d.hm;choice=t;render();
+}
+function resetLink(){
+ if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+function changeSource(id){
+ if(id===source)return;
+ resetLink();source=id;choice=null;render();
+}
+function controls(){
+ document.documentElement.classList.toggle('dark',dark);
+ $('theme').innerHTML=icon(dark?'sun':'moon');
+ $('theme').setAttribute('aria-pressed',dark);
+ $('h12').setAttribute('aria-pressed',!is24);$('h24').setAttribute('aria-pressed',is24);
+ $('homeText').textContent=title(home);$('home').setAttribute('aria-label','Change home time zone, currently '+title(home));
+ $('sourceText').textContent=title(source);
+ $('source').title=zones.get(source).city+' · '+zones.get(source).country;
+ const quick=[...new Set([home,MT,CT,PT,UTC])];
+ $('quick').innerHTML=quick.map(id=>'<button data-zone="'+id+'" aria-pressed="'+(source===id)+'">'+(id===home?icon('house')+'Home':us[id]||id)+'</button>').join('');
+}
+function render(){
+ controls();
+ const warning=$('warning'),date=$('date'),time=$('time');
+ warning.hidden=true;warning.replaceChildren();
+ const valid=date.validity.valid&&time.validity.valid&&date.value&&time.value;
+ const wall=valid?Date.parse(date.value+'T'+time.value+'Z'):NaN;
+ const possible=Number.isFinite(wall)?resolveWall(source,wall):[];
+ instant=possible.length===1?possible[0]:possible.includes(choice)?choice:null;
+ if(!possible.length){
+  warning.hidden=false;
+  warning.textContent=valid?'This time is skipped when the clocks move forward in '+title(source)+'. Choose another time.':'Enter a complete date and time between 1970 and 9998.';
+ }else if(possible.length>1){
+  warning.hidden=false;
+  warning.textContent='The clock repeats this time. Choose which occurrence you mean. ';
+  possible.forEach((t,i)=>{
+   const b=document.createElement('button');b.className='btn'+(t===instant?' main':'');
+   b.textContent=(i?'Second':'First')+' · '+offset(shift(source,t));
+   b.setAttribute('aria-pressed',t===instant);b.onclick=()=>{choice=t;render()};warning.append(b);
+  });
+ }
+ $('copy').disabled=$('share').disabled=instant===null;
+ $('browse').disabled=instant===null;
+ if(instant===null){
+  current=[];$('rows').innerHTML='<div class="actions">Check the date and time above to see results.</div>';
+  $('guideDate').textContent='Choose a valid time to see offsets.';$('guide').replaceChildren();return;
+ }
+ const base=local(source,instant);
+ current=[...new Set([home,UTC,source,...cities])].map(id=>({id,...local(id,instant)}));
+ $('rows').innerHTML=current.map(x=>{
+  const z=zones.get(x.id),isHome=x.id===home,isSource=x.id===source,isUTC=x.id===UTC;
+  const type=isUTC?'utc':x.h<6||x.h>=20?'night':x.h<8||x.h>=18?'dusk':'day';
+  const delta=x.n-base.n;
+  const diff=delta===1?'Next day':delta===-1?'Previous day':delta>0?'+'+delta+' days':delta<0?delta+' days':'';
+  const label=isHome?'Home':isSource?'From':'';
+  const loc=us[x.id]?z.city:z.country;
+  const sub=isUTC||z.fixed?loc:loc+' · '+offset(x.off);
+  const removable=!isHome&&!isUTC&&cities.includes(x.id);
+  return '<div class="row '+(isHome?'homeRow':'')+'"><div class="medal '+type+'">'+icon(isUTC?'globe':type==='day'?'sun':type)+'</div>'+
+   '<div class="place"><div class="info"><strong>'+title(x.id)+'</strong>'+(label?'<span class="tag">'+label+'</span>':'')+'</div><div class="meta">'+sub+'</div></div>'+
+   '<div class="clock">'+(diff?'<span class="tag relative '+(delta<0?'prev':'')+'">'+diff+'</span>':'')+'<div class="value"><div class="time">'+x.time.replace(/ (AM|PM)/,' <small>$1</small>')+'</div><div class="meta">'+x.date+(x.year!==base.year?', '+x.year:'')+'</div></div></div>'+
+   (removable?'<button class="remove" aria-label="Remove '+title(x.id)+' from saved cities" data-remove="'+x.id+'">'+icon('x')+'</button>':'<span class="space"></span>')+'</div>';
+ }).join('');
+ $('guideDate').textContent='At the selected time on '+base.date+', '+base.year;
+ const examples=[[PT,'Los Angeles, US'],[MT,'Denver, US'],[CT,'Chicago, US'],[ET,'New York, US'],['Europe/London','London, UK'],['Europe/Paris','Paris, France'],['Asia/Kolkata','India'],['Asia/Manila','Philippines'],['Asia/Tokyo','Japan'],['Australia/Sydney','Sydney, Australia']];
+ $('guide').innerHTML=examples.map(([id,name])=>'<div class="offset"><b>'+offset(shift(id,instant))+'</b><span>'+name+'</span></div>').join('');
+}
+function notify(text){
+ clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;
+ toastTimer=setTimeout(()=>$('toast').hidden=true,3200);
+}
+function normalize(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('−','-').replaceAll('_',' ').trim()}
+function openPicker(kind){
+ mode=kind;
+ $('tip').hidden=kind==='guide';
+ $('pickTitle').textContent={home:'Set home time zone',add:'Add a city or zone',source:'Choose source time zone',guide:'UTC offsets by location'}[mode];
+ const detected=kind==='home'?deviceZone():null;
+ $('useDevice').hidden=!detected;
+ if(detected){
+  $('useDevice').textContent='Use device zone · '+title(detected);
+  $('useDevice').onclick=()=>pickZone(detected);
+ }
+ $('search').value='';
+ $('list').textContent='Loading zones…';
+ $('picker').showModal();$('search').focus();
+ const t=instant??Date.now();
+ items=[];
+ for(const z of zones.values()){
+  if(!supported(z.id)||(mode==='guide'&&z.fixed))continue;
+  const n=shift(z.id,t),off=offset(n);
+  const name=us[z.id]?title(z.id)+' · '+z.city:z.city;
+  const sub=z.country;
+  const words=normalize([name,sub,z.alias,z.id,off].join(' '));
+  const priority=[home,ET,MT,CT,PT,UTC,'America/Phoenix','Europe/London','Europe/Paris','Asia/Kolkata','Asia/Manila','Asia/Tokyo','Australia/Sydney'].indexOf(z.id);
+  items.push({...z,n,off,name,sub,words,rank:priority<0?z.fixed?100:50:priority});
+ }
+ items.sort((a,b)=>mode==='guide'?a.n-b.n||Number(!!a.fixed)-Number(!!b.fixed)||a.country.localeCompare(b.country):a.rank-b.rank||a.name.localeCompare(b.name));
+ showItems();
+}
+function showItems(){
+ const q=normalize($('search').value).replace('±','+').replace(/^utc\s*([+-])\s*/,'utc$1').replace(/^utc0$/,'utc+0');
+ const tokens=q.split(/\s+/);
+ const exact=/^(utc)?([+-])(\d{1,2})(?::(\d\d))?$/.exec(q);
+ const matches=items.filter(z=>exact?z.n===(exact[2]==='-'?-1:1)*(+exact[3]*60+Number(exact[4]||0)):tokens.every(t=>z.words.includes(t)));
+ if(mode!=='guide'&&exact)matches.sort((a,b)=>Number(!!b.fixed)-Number(!!a.fixed));
+ let html='',last;
+ for(const z of matches){
+  if(mode==='guide'&&last!==z.n){
+   last=z.n;html+='<h3>'+z.off+' · '+local(z.id,instant).time+'</h3>';
+  }
+  const already=[home,UTC,...cities].includes(z.id);
+  const disabled=already&&(mode==='add'||mode==='guide');
+  html+='<button class="choice" data-pick="'+z.id+'" '+(disabled?'disabled':'')+'><span>'+z.name+'<small>'+z.sub+'</small></span><span>'+(disabled?'Saved':mode==='guide'?'+ Add':z.off)+'</span></button>';
+ }
+ $('list').innerHTML=html||'<p>No matching zones. Try a country or a nearby major city.</p>';$('list').scrollTop=0;
+}
+$('search').oninput=showItems;
+$('search').onkeydown=e=>{if(e.key==='Enter')$('list').querySelector('button:enabled')?.click()};
+$('list').onclick=e=>{
+ const btn=e.target.closest('[data-pick]');if(!btn||btn.disabled)return;
+ pickZone(btn.dataset.pick);
+};
+function pickZone(id){
+ $('picker').close();
+ if(mode==='source'){changeSource(id);return}
+ if(mode==='home'){
+  const follow=source===home&&!location.hash;
+  home=id;
+  if(follow){source=home;if(instant!==null){persist();loadInstant(instant);return}choice=null}
+ }else{cities.push(id);notify(title(id)+' saved')}
+ persist();render();
+};
+$('rows').onclick=e=>{
+ const id=e.target.closest('[data-remove]')?.dataset.remove;
+ if(!id)return;
+ cities=cities.filter(x=>x!==id);persist();render();
+ if(source===id)notify('Removed from saved cities. Still shown as the source.');
+};
+$('quick').onclick=e=>{
+ const id=e.target.closest('button')?.dataset.zone;
+ if(id){changeSource(id);$('quick').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
+};
+for(const id of ['home','source','add'])$(id).onclick=()=>openPicker(id);
+$('browse').onclick=()=>openPicker('guide');
+$('now').onclick=()=>{resetLink();loadInstant(Date.now())};
+for(const id of ['date','time'])$(id).oninput=()=>{resetLink();choice=null;render()};
+$('theme').onclick=()=>{dark=!dark;persist();controls()};
+for(const id of ['h12','h24'])$(id).onclick=()=>{is24=id==='h24';persist();render()};
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+function message(title,body,value){
+ $('msgTitle').textContent=title;$('detail').textContent=body;$('manual').hidden=!value;
+ $('manual').value=value||'';$('message').showModal();if(value)$('manual').select();
+}
+async function copyText(text,success){
+ try{await navigator.clipboard.writeText(text);notify(success)}
+ catch{message('Copy manually','Select and copy the text below.',text)}
+}
+$('copy').onclick=()=>{
+ const lines=current.slice().sort((a,b)=>Number(b.id===UTC)-Number(a.id===UTC)).map(x=>{
+  const z=zones.get(x.id);
+  const loc=us[x.id]?title(x.id)+' ('+z.city+')':x.id===UTC||z.fixed?title(x.id):z.city+', '+z.country;
+  return loc+' — '+x.date+', '+x.year+' · '+x.time+(x.id===UTC||z.fixed?'':' ('+offset(x.off)+')');
+ });
+ copyText(lines.join('\n'),'Times copied to clipboard');
+};
+$('share').onclick=()=>{
+ if(instant<Date.UTC(1970,0,1)||instant>=Date.UTC(9999,0,1)){message('Outside the sharing range','Choose a UTC date between 1970 and 9998.');return}
+ if(!/^https?:$/.test(location.protocol)){
+  message('Sharing a local file','Use Copy times to paste the schedule into chat. Once this page is hosted, Share link will copy a link that opens the same event in each visitor’s home time zone.');return;
+ }
+ const url=new URL(location.href);url.search='';url.hash='at='+new Date(instant).toISOString();
+ copyText(url.href,'Event link copied');
+};
+function init(){
+ loadInstant(hasShared?stamp:Date.now());persist();
+ if(hasShared)notify('Shared event shown in your home zone');
+ else if(shared)notify('Invalid event link. Showing the current time.');
+}
+window.addEventListener('hashchange',()=>location.reload());
+init();
+</script>
+</body>
+</html>
